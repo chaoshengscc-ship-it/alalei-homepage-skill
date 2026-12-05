@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<!--
+  个人主页模板 · Mobile（手机版）
+  与 index.html 同一套内容与动效，针对窄屏做了移动优先微调（导航收紧、首屏字号下调、拼贴两列）。
+  原站为电脑 / 手机两份文件按设备分发，本模板沿用这一结构。改法见 README.md。
+-->
+
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" as="image" href="assets/placeholder-hero.svg">
+<title>你的名字 · Your Name — 个人主页模板（手机版）</title>
+<style>
+:root{--ink:#141414;--pink:#FF90E8;--yel:#FFDC58;--bone:#FFF6E9;--vh:1vh}
+@supports(height:100svh){:root{--vh:0.99svh}}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
+body{background:var(--ink);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+section,footer{position:relative}
+.in{max-width:1120px;margin:0 auto;padding:0 6vw}
+.eyebrow{font-size:11px;letter-spacing:.34em;font-weight:800;opacity:.75;text-transform:uppercase}
+h2{font-size:clamp(30px,7vw,54px);font-weight:900;line-height:1.16;margin-top:12px}
+.u{box-shadow:inset 0 -.32em 0 var(--pink)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.25,1)}
+.rv.in{opacity:1;transform:none}
+.grain{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E")}
+.ghostw{position:absolute;top:14px;right:-6px;font-size:clamp(72px,16vw,150px);font-weight:900;color:transparent;-webkit-text-stroke:1.6px rgba(255,246,233,.10);letter-spacing:.03em;pointer-events:none;z-index:0}
+.ghostw.dark{-webkit-text-stroke:1.6px rgba(20,20,20,.09)}
+
+/* loader */
+#loader{position:fixed;inset:0;background:var(--pink);z-index:60;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform .8s cubic-bezier(.76,0,.24,1)}
+#loader.done{transform:translateY(-101%)}
+.ld-top{position:absolute;top:9vh;left:0;right:0;text-align:center;font-size:13px;font-weight:900;letter-spacing:.34em;color:var(--ink);opacity:0}
+.ld-stack{display:flex;flex-direction:column;align-items:center;padding:0 3vw}
+.ld-word{display:flex;font-size:26.5vw;line-height:1;font-weight:900;color:var(--ink);overflow:hidden;white-space:nowrap}
+.ld-word span{display:inline-block;transform:translateY(112%)}
+.ld-word span:nth-child(4){color:var(--bone);-webkit-text-stroke:2.5px var(--ink)}
+@keyframes ldrise{to{transform:translateY(0)}}
+.ld-bean{width:min(52vw,215px);z-index:2;margin-bottom:2.5vh;opacity:0;filter:drop-shadow(5px 6px 0 rgba(20,20,20,.85))}
+@keyframes ldbean{from{transform:translateY(56%);opacity:0}to{transform:translateY(0);opacity:1}}
+.ld-sub{margin-top:3vh;font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--ink);opacity:0;text-align:center}
+.ld-hint{position:absolute;left:0;right:0;bottom:7vh;text-align:center;font-size:12.5px;font-weight:900;letter-spacing:.34em;color:var(--ink);opacity:0;transition:opacity .6s ease;pointer-events:none}
+.ld-hint .arr{display:block;font-size:21px;letter-spacing:0;margin-bottom:9px;animation:hintup 1.4s ease-in-out infinite}
+#loader.ready .ld-hint{opacity:1}
+@keyframes hintup{0%,100%{transform:translateY(4px);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
+/* 开场动画只在 body.play 点火后才播：点火由脚本在页面真正显示出来后触发，
+   避免动画在加载/被宿主界面遮住时就播完、用户只看到静止终帧 */
+body.play .ld-top{animation:ldfade .8s .9s both}
+body.play .ld-word span{animation:ldrise .8s cubic-bezier(.19,1,.22,1) both}
+body.play .ld-bean{animation:ldbean 1s .45s cubic-bezier(.2,1.2,.3,1) both}
+body.play .ld-sub{animation:ldfade .8s 1s both}
+@keyframes ldfade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px 6vw;color:var(--bone);transition:color .3s}
+nav .lg{font-weight:900;font-size:19px;letter-spacing:.02em}
+nav .lk{display:flex;gap:20px;font-size:13.5px;font-weight:700}
+nav.onlight{color:var(--ink)}
+nav a{opacity:.92}
+nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+
+/* hero */
+.pinwrap{height:calc(var(--vh)*240)}
+.pinstage{position:sticky;top:0;height:calc(var(--vh)*100);overflow:hidden;background:var(--bone);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#veil{position:absolute;inset:0;background:var(--ink);opacity:0;pointer-events:none;z-index:3}
+.hero-kicker{font-size:12px;letter-spacing:.4em;font-weight:800;opacity:.65;margin-bottom:2.4vh}
+.hero-name{display:flex;gap:.04em;font-size:clamp(64px,17vw,150px);font-weight:900;line-height:1;color:var(--ink);position:relative;z-index:3}
+.hero-name .lt{display:inline-block;opacity:0}
+body.go .hero-name .lt{animation:ltup .7s cubic-bezier(.2,.9,.3,1) both}
+.hero-name .lt:nth-child(2){animation-delay:.08s !important}
+.hero-name .lt:nth-child(3){animation-delay:.16s !important}
+@keyframes ltup{from{transform:translateY(60%);opacity:0}to{transform:translateY(0);opacity:1}}
+.hero-name .lt.hl{color:var(--pink);-webkit-text-stroke:2.5px var(--ink)}
+#heroBean{width:min(58vw,250px);margin-top:3vh;opacity:0;will-change:transform;z-index:2;filter:drop-shadow(6px 8px 0 rgba(20,20,20,.16))}
+body.go #heroBean{animation:beanin .9s .5s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes beanin{from{transform:translateY(46%) scale(.8);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.hero-roles{margin-top:3vh;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:0;position:relative;z-index:3}
+body.go .hero-roles{animation:beanin .8s .85s both}
+.hero-roles span{font-size:12.5px;font-weight:800;letter-spacing:.08em;border:2px solid var(--ink);border-radius:99px;padding:6px 13px;background:#fff}
+.hero-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.hero-hint{font-size:11px;letter-spacing:.3em;font-weight:800;opacity:.55;margin-top:3.4vh}
+
+/* manifesto */
+.mani{background:var(--ink);color:var(--bone);padding:8vh 0 9vh;z-index:4}
+.mani .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.17;z-index:0}
+.mani .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,20,20,.5),rgba(20,20,20,.8));z-index:0}
+.mani::after{content:"";position:absolute;left:0;right:0;bottom:-15px;height:16px;background:linear-gradient(45deg,transparent 33.333%,var(--ink) 33.333%,var(--ink) 66.667%,transparent 66.667%),linear-gradient(-45deg,transparent 33.333%,var(--ink) 33.333%,var(--ink) 66.667%,transparent 66.667%);background-size:18px 36px;background-position:0 -18px;z-index:1}
+.mani .in{position:relative;z-index:2}
+.mani .ghost{position:absolute;top:-4vh;right:0;font-size:clamp(120px,30vw,300px);font-weight:900;color:transparent;-webkit-text-stroke:1.5px rgba(255,246,233,.13);z-index:0;pointer-events:none}
+.film{display:flex;align-items:flex-start;gap:3.5vw;margin:5vh 0 7vh}
+.film figure{flex:1;background:#fff;padding:6px 6px 8px;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.film figure:nth-child(1){transform:rotate(-2.4deg)}
+.film figure:nth-child(3){transform:rotate(1.6deg) translateY(10px)}
+.film figure:nth-child(5){transform:rotate(-1.2deg)}
+.film img{width:100%;height:19vw;max-height:150px;object-fit:cover;border-radius:2px}
+.film figcaption{color:var(--ink);font-size:11.5px;font-weight:800;text-align:center;margin-top:6px}
+.film .arr{align-self:center;font-weight:900;color:var(--pink);font-size:17px}
+.mrow{display:flex;gap:5vw;align-items:baseline;padding:3.4vh 0;border-top:1px solid rgba(255,246,233,.22);opacity:.16;transition:opacity .3s linear}
+.mrow .no{font-size:clamp(40px,9vw,84px);font-weight:900;line-height:.9;color:transparent;-webkit-text-stroke:1.8px var(--bone);min-width:1.6em}
+.mrow h3{font-size:clamp(24px,5.6vw,40px);font-weight:900;line-height:1.25}
+.mrow h3 em{font-style:normal;color:var(--pink)}
+.mrow p{font-size:14px;opacity:.85;margin-top:6px;line-height:1.7;font-weight:600}
+.mani .beanpeek{position:absolute;right:14px;bottom:-42px;width:min(28vw,112px);z-index:5;transform:rotate(-5deg);filter:drop-shadow(4px 5px 0 rgba(20,20,20,.45))}
+
+/* statement */
+.stmt{background:var(--pink);padding:13vh 0 11vh;overflow:hidden}
+.stmt .in{position:relative;z-index:2}
+.stmt h2{font-size:clamp(34px,8.4vw,58px)}
+.stmt p.lead{font-size:15.5px;line-height:1.95;font-weight:600;margin-top:18px;max-width:640px}
+.stmt .keys{margin-top:26px;font-size:clamp(17px,4.4vw,22px);font-weight:900;letter-spacing:.04em}
+.stmt .keys i{color:#fff;font-style:normal;-webkit-text-stroke:1px var(--ink);margin:0 .35em}
+.tdemo{margin-top:5.5vh;max-width:560px}
+.tdemo .from{font-size:15px;font-weight:600;line-height:1.8;opacity:.75;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(20,20,20,.55)}
+.tdemo .tarrow{font-weight:900;font-size:13px;letter-spacing:.24em;margin:14px 0 10px}
+.tdemo .to{font-size:clamp(21px,5.4vw,29px);font-weight:900;line-height:1.5}
+
+/* marquee */
+.marquee{overflow:hidden;background:var(--pink);border-top:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);padding:10px 0}
+.marquee .track{display:inline-block;white-space:nowrap;font-weight:900;font-size:16px;letter-spacing:.06em;animation:mq 26s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* works */
+.works{background:var(--bone);padding:12vh 0 10vh;overflow:hidden}
+.works .in{position:relative;z-index:2}
+.wrow{padding:4.5vh 0 4vh;border-top:2.5px solid var(--ink)}
+.wrow:first-of-type{margin-top:5vh}
+.wrow .wt{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.wrow .idx{font-size:15px;font-weight:900;color:transparent;-webkit-text-stroke:1.2px var(--ink)}
+.wrow h3{font-size:clamp(27px,6.6vw,46px);font-weight:900;line-height:1.2;flex:1;min-width:220px}
+.wrow .cat{font-size:12px;font-weight:800;letter-spacing:.18em;opacity:.7}
+.wrow p{font-size:14.5px;font-weight:600;line-height:1.8;margin-top:10px;max-width:600px}
+.wrow .st{display:inline-block;margin-top:10px;font-size:12px;font-weight:900;letter-spacing:.1em;background:var(--ink);color:var(--yel);padding:4px 11px;border-radius:5px}
+.wrow img.wimg{width:100%;height:54vw;max-height:400px;object-fit:cover;margin-top:2.6vh;will-change:transform}
+
+/* services */
+.listsec{background:var(--bone);padding:4vh 0 12vh;overflow:hidden}
+.listsec .in{position:relative;z-index:2}
+.srow{display:flex;gap:5vw;align-items:baseline;padding:3vh 0;border-top:1px solid rgba(20,20,20,.35)}
+.srow:first-of-type{margin-top:4.5vh}
+.srow .no{font-size:clamp(26px,6vw,44px);font-weight:900;color:transparent;-webkit-text-stroke:1.5px var(--ink);min-width:1.7em;line-height:1}
+.srow h3{font-size:clamp(20px,5vw,30px);font-weight:900}
+.srow p{font-size:14px;font-weight:600;line-height:1.75;margin-top:5px;opacity:.85}
+
+/* forms */
+.forms{background:var(--pink);padding:12vh 0 13vh;overflow:hidden}
+.forms .bgname{position:absolute;top:104px;left:50%;transform:translateX(-50%);font-size:clamp(90px,25vw,240px);font-weight:900;letter-spacing:.02em;color:transparent;-webkit-text-stroke:2px rgba(20,20,20,.13);white-space:nowrap;pointer-events:none}
+.forms .in{position:relative;z-index:2}
+.fstage{display:flex;flex-direction:column;gap:9vh;align-items:center;margin-top:5vh}
+.funit{text-align:center;position:relative;width:100%}
+.funit img.main{height:54vh;max-height:480px;width:auto;margin:0 auto;filter:drop-shadow(7px 9px 0 rgba(20,20,20,.22))}
+.funit.q img.main{height:38vh;max-height:340px}
+.funit h3{font-size:clamp(19px,4.8vw,26px);font-weight:900;margin-top:2.2vh}
+.funit p{font-size:13.5px;font-weight:600;margin-top:6px;line-height:1.7;max-width:340px;margin-left:auto;margin-right:auto}
+.badge{position:absolute;top:1%;right:13%;width:88px;height:88px;z-index:3}
+.funit.q .badge{right:auto;left:13%}
+.badge svg{width:100%;height:100%;animation:spin 14s linear infinite}
+.badge .core{position:absolute;inset:27%;border-radius:50%;overflow:hidden;background:#fff}
+.badge .core img{width:100%;height:100%;object-fit:cover}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* fragments */
+.collage{background:var(--ink);color:var(--bone);padding:12vh 0 10vh;overflow:hidden}
+.collage .in{position:relative;z-index:2}
+.collage h2{text-align:left}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:3vw;margin-top:5vh}
+.cgrid figure{will-change:transform}
+.cgrid img{width:100%;height:34vw;max-height:260px;object-fit:cover}
+.cgrid figcaption{font-size:12.5px;font-weight:700;padding:9px 2px 4px;opacity:.85}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:4vh 6vw;margin-top:7vh;padding-top:5vh;border-top:1px solid rgba(255,246,233,.25)}
+.nums .n{font-size:clamp(38px,9.5vw,64px);font-weight:900;line-height:1}
+.nums .n em{font-style:normal;color:var(--pink)}
+.nums .t{font-size:13px;font-weight:700;opacity:.85;margin-top:7px}
+
+/* footer */
+footer{background:var(--pink);border-top-left-radius:50% 64px;border-top-right-radius:50% 64px;margin-top:-64px;padding:15vh 0 calc(5vh + 84px);z-index:5;overflow:hidden}
+footer .in{position:relative;z-index:2}
+footer .bigrow{display:flex;align-items:center;gap:4vw;flex-wrap:wrap}
+footer .big{font-size:clamp(54px,14.5vw,128px);font-weight:900;letter-spacing:.06em;line-height:1.05}
+footer .big img.bean{height:.92em;width:auto;display:inline-block;vertical-align:-.08em;margin:0 .04em;filter:drop-shadow(4px 5px 0 rgba(20,20,20,.8))}
+footer .rule{position:relative;height:2.5px;background:var(--ink);margin:6.5vh 0 12vh}
+footer .circ{position:absolute;right:6vw;top:50%;transform:translateY(-50%);width:118px;height:118px;border-radius:50%;background:var(--yel);border:2.5px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:16.5px;line-height:1.3;cursor:pointer;box-shadow:5px 5px 0 var(--ink);transition:transform .15s;color:var(--ink);font-family:inherit}
+footer .circ:active{transform:translateY(-50%) scale(.94)}
+footer .circ small{font-size:10.5px;letter-spacing:.14em}
+.fbtns{display:flex;flex-direction:column;gap:12px}
+.fbtn{border:2.5px solid var(--ink);border-radius:99px;padding:12px 20px;font-weight:900;font-size:15px;background:transparent;cursor:pointer;transition:background .15s;color:var(--ink);font-family:inherit;width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.fbtn .arr2{font-size:18px;font-weight:900}
+.fbtn:hover{background:rgba(255,246,233,.65)}
+.fbtn small{display:block;font-size:11px;font-weight:700;opacity:.75;letter-spacing:.06em}
+footer .cols{display:flex;gap:8vw;flex-wrap:wrap;margin-top:6vh;font-size:14px;line-height:2;font-weight:600}
+footer .qrbox{margin-left:auto;text-align:center}
+footer .qrbox img{width:118px;height:auto}
+footer .qrbox figcaption{font-size:11px;font-weight:900;letter-spacing:.14em;margin-top:9px;line-height:1.5}
+footer .cols b{display:block;font-size:11px;letter-spacing:.3em;margin-bottom:6px}
+footer .fine{margin-top:6vh;padding-top:3vh;border-top:1px solid rgba(20,20,20,.3);font-size:11.5px;line-height:1.8;opacity:.75;font-weight:600}
+/* 复制提示：平时完全隐藏（不可见、不接收点击），只在点复制按钮后出现、2.4 秒后自动消失；
+   层级低于开场粉幕（60），不会压过它；位置抬到音乐坞上方，两者不重叠 */
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--ink);color:var(--bone);font-size:13.5px;font-weight:800;padding:11px 22px;border-radius:99px;z-index:58;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.9,.3,1),visibility 0s linear .35s;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+#toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s ease,transform .35s cubic-bezier(.2,.9,.3,1),visibility 0s}
+
+/* 音乐坞：固定底部居中常驻，造型与复制提示同款黑杠；点播放才出声，不自动播放 */
+#dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:57;background:var(--ink);color:var(--bone);display:flex;align-items:center;gap:12px;padding:9px 10px 9px 9px;border-radius:99px;box-shadow:0 10px 28px rgba(0,0,0,.35);max-width:92vw}
+#dock button{border:none;cursor:pointer;font-family:inherit;flex:none;display:flex;align-items:center;justify-content:center}
+#dockPlay{width:40px;height:40px;border-radius:50%;background:var(--pink);color:var(--ink);transition:transform .12s}
+#dockPlay:active{transform:scale(.92)}
+#dockPlay svg{width:17px;height:17px;fill:var(--ink)}
+#dockPlay .ic-pause{display:none}
+#dock.playing #dockPlay .ic-play{display:none}
+#dock.playing #dockPlay .ic-pause{display:block}
+#dockNext{width:34px;height:34px;border-radius:50%;background:transparent;color:var(--bone)}
+#dockNext:active{background:rgba(255,246,233,.15)}
+#dockNext svg{width:16px;height:16px;fill:var(--bone)}
+#dock .meta{min-width:0}
+#dock .tname{font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw;line-height:1.25}
+#dock .tsub{font-size:10px;font-weight:700;letter-spacing:.14em;opacity:.6;line-height:1.3}
+#dock .eq{display:none;align-items:flex-end;gap:2.5px;height:13px;flex:none;margin-left:2px}
+#dock.playing .eq{display:flex}
+#dock .eq i{width:3px;background:var(--pink);border-radius:2px;animation:eqb .8s ease-in-out infinite}
+#dock .eq i:nth-child(2){animation-delay:.22s}
+#dock .eq i:nth-child(3){animation-delay:.44s}
+@keyframes eqb{0%,100%{height:5px}50%{height:13px}}
+@media(prefers-reduced-motion:reduce){#dock .eq i{animation:none;height:9px}}
+@media(min-width:760px){
+ .fstage{flex-direction:row;align-items:flex-end;gap:6vw}
+ .fbtns{flex-direction:row}
+ .fbtn{width:auto}
+ footer .rule{margin-bottom:6vh}
+ .funit{width:auto}
+ .cgrid{grid-template-columns:1fr 1fr 1fr}
+ .nums{grid-template-columns:repeat(4,1fr)}
+ .film img{height:150px}
+ footer .circ{width:150px;height:150px;font-size:19px}
+}
+
+</style>
+<style>/* —— 手机版微调 —— */
+nav .lk{gap:13px;font-size:12.5px}
+.hero-name{font-size:clamp(52px,19vw,96px)}
+.film img{height:26vw}
+.cgrid{grid-template-columns:1fr 1fr}
+footer .qrbox{margin-left:0}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="ld-top">★ 你的名字 · 个人工作室 ★</div><div class="ld-stack"><img class="ld-bean" src="assets/placeholder-hero.svg" alt="此处放你的形象图"><div class="ld-word" aria-hidden="true"><span style="animation-delay:.02s">Y</span><span style="animation-delay:.09s">O</span><span style="animation-delay:.16s">U</span><span style="animation-delay:.23s">R</span><span style="animation-delay:.30s">N</span><span style="animation-delay:.37s">A</span><span style="animation-delay:.44s">M</span><span style="animation-delay:.51s">E</span></div><div class="ld-sub">你的职业 · 你的城市 · 一句话介绍你自己</div></div><div class="ld-hint"><span class="arr">↑</span>上 滑 进 入</div></div>
+<div class="grain"></div>
+
+<nav id="topnav"><div class="lg">YourName.</div><div class="lk"><a href="#works">作品</a><a href="#list">业务</a><a href="#forms">形态</a><a href="#contact">联系</a></div></nav>
+
+<!-- HERO：固定放大 -->
+<div class="pinwrap" id="pinwrap">
+  <div class="pinstage">
+    <div class="hero-inner" id="heroInner">
+      <div class="hero-name" aria-label="你的名字"><span class="lt" style="animation-delay:.15s">你</span><span class="lt" style="animation-delay:.28s">的</span><span class="lt hl" style="animation-delay:.41s">名</span><span class="lt" style="animation-delay:.54s">字</span></div>
+      <div class="hero-roles"><span>职业 / 身份一</span><span>职业 / 身份二</span><span>职业 / 身份三</span></div>
+      <img id="heroBean" src="assets/placeholder-hero.svg" alt="此处放你的形象图">
+      <div class="hero-hint">向 下 滑 · 它 会 靠 近 你</div>
+    </div>
+    <div id="veil"></div>
+  </div>
+</div>
+
+<!-- MANIFESTO：逐字变亮 -->
+<section class="mani" id="mani" data-dark>
+  <img class="bgimg" src="assets/placeholder-wide.svg" alt="">
+  <div class="shade"></div>
+  <div class="in">
+    <div class="ghost">理念</div>
+    <div class="eyebrow">MANIFESTO · 宣言</div>
+    <h2>我的<span class="u">理念</span></h2>
+    <div class="film">
+      <figure><img src="assets/placeholder-landscape.svg" alt="占位图"><figcaption>图注一</figcaption></figure><span class="arr">→</span>
+      <figure><img src="assets/placeholder-landscape.svg" alt="占位图"><figcaption>图注二</figcaption></figure><span class="arr">→</span>
+      <figure><img src="assets/placeholder-landscape.svg" alt="占位图"><figcaption>图注三</figcaption></figure>
+    </div>
+    <div class="mrow"><span class="no">01</span><div><h3>理念标题一</h3><p>这里写一句展开说明。</p></div></div>
+    <div class="mrow"><span class="no">02</span><div><h3>理念标题二</h3><p>这里写一句展开说明。</p></div></div>
+    <div class="mrow"><span class="no">03</span><div><h3>理念标题三</h3><p>这里写一句展开说明。</p></div></div>
+    <div class="mrow"><span class="no">04</span><div><h3>理念标题四</h3><p>这里写一句展开说明。</p></div></div>
+    <div class="mrow"><span class="no">05</span><div><h3>理念标题五</h3><p>这里写一句展开说明。</p></div></div>
+  </div>
+  <img class="beanpeek" src="assets/placeholder-square.svg" alt="此处放你的形象图">
+</section>
+
+<!-- STATEMENT：巨字横移 -->
+<section class="stmt">
+  <div class="ghostw dark">话</div>
+  <div class="in">
+    <h2 class="rv">把专业讲成人话</h2>
+    <div class="rv"><p class="lead">这里写一段你的主张：你关注什么、只做什么、讲清它跟访客有什么关系——用你自己的话写。</p><div class="keys">关键词一<i>★</i>关键词二<i>★</i>关键词三</div></div>
+    <div class="tdemo rv"><p class="from">示例（改前）：「这里放一句行业黑话原文。」</p><div class="tarrow">↓ 翻成人话 ↓</div><p class="to">示例（改后）：「这里放你翻译成人话之后的说法。」</p></div>
+  </div>
+</section>
+<div class="marquee"><span class="track">关键词一 ★ 关键词二 ★ 关键词三 ★ 关键词四 ★ 关键词五 ★ 关键词六 ★ 关键词一 ★ 关键词二 ★ 关键词三 ★ 关键词四 ★ 关键词五 ★ 关键词六 ★&nbsp;</span></div>
+
+<!-- WORKS：错落视差 -->
+<section class="works" id="works"><div class="ghostw dark">作品</div><div class="in">
+  <div class="eyebrow">SELECTED WORKS · 精选</div><h2>作品 <span style="color:transparent;-webkit-text-stroke:2px var(--ink)">WORKS</span></h2>
+  <article class="wrow"><div class="wt"><span class="idx">01</span><h3>项目一 · 标题</h3><span class="cat">分类</span></div><p>这里写项目一的一两句介绍。</p><span class="st">状态 · 如：进行中</span><img class="wimg" data-plx="-10" src="assets/placeholder-wide.svg" alt="项目一配图（占位图）"></article>
+  <article class="wrow"><div class="wt"><span class="idx">02</span><h3>项目二 · 标题</h3><span class="cat">分类</span></div><p>这里写项目二的一两句介绍。</p><span class="st">状态 · 如：已上线</span><img class="wimg" data-plx="8" src="assets/placeholder-wide.svg" alt="项目二配图（占位图）"></article>
+  <article class="wrow"><div class="wt"><span class="idx">03</span><h3>项目三 · 标题</h3><span class="cat">分类</span></div><p>这里写项目三的一两句介绍。</p><span class="st">状态 · 如：长期更新</span></article>
+  <article class="wrow"><div class="wt"><span class="idx">04</span><h3>项目四 · 标题</h3><span class="cat">分类</span></div><p>这里写项目四的一两句介绍。</p><span class="st">状态 · 如：筹备中</span><img class="wimg" data-plx="-8" src="assets/placeholder-wide.svg" alt="项目四配图（占位图）"></article>
+</div></section>
+
+<!-- LIST：编号列表 -->
+<section class="listsec" id="list"><div class="ghostw dark">业务</div><div class="in">
+  <div class="eyebrow">SERVICE · 业务线</div><h2>能帮你<span class="u">做的事</span></h2>
+  <div class="srow rv"><span class="no">01</span><div><h3>服务1 · 名称</h3><p>这里写服务1的一句说明。</p></div></div><div class="srow rv"><span class="no">02</span><div><h3>服务2 · 名称</h3><p>这里写服务2的一句说明。</p></div></div><div class="srow rv"><span class="no">03</span><div><h3>服务3 · 名称</h3><p>这里写服务3的一句说明。</p></div></div><div class="srow rv"><span class="no">04</span><div><h3>服务4 · 名称</h3><p>这里写服务4的一句说明。</p></div></div><div class="srow rv"><span class="no">05</span><div><h3>服务5 · 名称</h3><p>这里写服务5的一句说明。</p></div></div><div class="srow rv"><span class="no">06</span><div><h3>服务6 · 名称</h3><p>这里写服务6的一句说明。</p></div></div>
+</div></section>
+
+<!-- FORMS：大卡 + 旋转徽章 -->
+<section class="forms" id="forms"><div class="bgname">YOURNAME</div><div class="in">
+  <div class="eyebrow">GALLERY · 展示</div><h2>形象<span class="u">展示</span></h2>
+  <div class="fstage">
+    <div class="funit rv"><div class="badge"><svg viewBox="0 0 100 100"><defs><path id="cir1" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="49" fill="#FFDC58" stroke="#141414" stroke-width="2"/><text font-size="10.5" font-weight="900" letter-spacing="2.5"><textPath href="#cir1">YOUR · NAME · 你 · </textPath></text></svg><div class="core"><img src="assets/placeholder-square.svg" alt=""></div></div><img class="main" src="assets/placeholder-portrait.svg" alt="形象图一"><h3>展示一 · 标题</h3><p>这里写一句说明。</p></div>
+    <div class="funit q rv"><div class="badge"><svg viewBox="0 0 100 100"><defs><path id="cir2" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="49" fill="#FFF6E9" stroke="#141414" stroke-width="2"/><text font-size="10.5" font-weight="900" letter-spacing="2.5"><textPath href="#cir2">YOUR · NAME · 你 · </textPath></text></svg><div class="core"><img src="assets/placeholder-square.svg" alt=""></div></div><img class="main" src="assets/placeholder-portrait.svg" alt="形象图二"><h3>展示二 · 标题</h3><p>这里写一句说明。</p></div>
+  </div>
+</div></section>
+
+<!-- COLLAGE：拼贴 + 数字 -->
+<section class="collage" data-dark><div class="in">
+  <div class="eyebrow" style="text-align:center">FRAGMENTS · 拼贴</div><h2>日 常 碎 片</h2>
+  <div class="cgrid">
+    <figure class="up" data-plx="-12"><img src="assets/placeholder-landscape.svg" alt="占位图"><figcaption>图注1 · 一句说明</figcaption></figure>
+    <figure data-plx="14"><img src="assets/placeholder-landscape.svg" alt="占位图"><figcaption>图注2 · 一句说明</figcaption></figure>
+    <figure class="up" data-plx="-8"><img src="assets/placeholder-landscape.svg" alt="占位图"><figcaption>图注3 · 一句说明</figcaption></figure>
+    <figure data-plx="10"><img src="assets/placeholder-landscape.svg" alt="占位图"><figcaption>图注4 · 一句说明</figcaption></figure>
+    <figure class="up" data-plx="-14"><img src="assets/placeholder-landscape.svg" alt="占位图"><figcaption>图注5 · 一句说明</figcaption></figure>
+    <figure data-plx="8"><img src="assets/placeholder-landscape.svg" alt="占位图"><figcaption>图注6 · 一句说明</figcaption></figure>
+  </div>
+  <div class="nums rv">
+    <div><div class="n">100<em>+</em></div><div class="t">数据说明一</div></div>
+    <div><div class="n">3</div><div class="t">数据说明二</div></div>
+    <div><div class="n">10<em>+</em></div><div class="t">数据说明三</div></div>
+    <div><div class="n">2</div><div class="t">数据说明四</div></div>
+  </div>
+</div></section>
+
+<!-- FOOTER：巨字联系 -->
+<footer id="contact"><div class="in">
+  <div class="eyebrow">CONTACT · 联系</div>
+  <div class="bigrow"><div class="big">联<img class="bean" src="assets/placeholder-square.svg" alt="此处放你的形象图">系我<span style="color:#fff">.</span></div></div>
+  <div class="rule"><button class="circ" id="circBtn"><small>点我复制</small>联系我</button></div>
+  <div class="fbtns">
+    <button class="fbtn" data-copy="你好，我从你的网站过来，想咨询一下："><span>业务咨询<small>复制开场白 · 去联系我</small></span><span class="arr2">↗</span></button>
+    <button class="fbtn" data-copy="你好，我从你的网站过来，想聊聊合作："><span>项目合作<small>复制开场白 · 去联系我</small></span><span class="arr2">↗</span></button>
+    <button class="fbtn" data-copy="你好，我从你的网站过来，也是同行，交个朋友："><span>同行交朋友<small>复制开场白 · 去联系我</small></span><span class="arr2">↗</span></button>
+  </div>
+  <div class="cols">
+    <div><b>你可以在这里找到我</b>平台一 · 你的昵称<br>平台二 · 你的昵称<br>商务合作 · 请先私信说明来意</div>
+    <div><b>现在的状态</b>近期项目进行中<br>咨询开放中</div>
+    <figure class="qrbox"><img src="assets/placeholder-qr.svg" alt="此处放你的二维码"><figcaption>扫码 · 加我联系方式</figcaption></figure>
+  </div>
+  <p class="fine">© 20XX 你的名字 · 这里写你的版权与说明文字。<br>背景音乐：把你自己的音乐文件放进 assets/ 并在脚本歌单里改文件名（占位曲名见下方歌单）。如需填写备案号，在此行补充。</p>
+</div></footer>
+<div id="toast">开场白已复制，去粘贴发送给我就行</div>
+
+<!-- 音乐坞：底部常驻，点播放才出声，歌单循环 -->
+<div id="dock" role="group" aria-label="背景音乐播放器">
+  <button id="dockPlay" type="button" aria-label="播放 / 暂停">
+    <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+    <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1"/></svg>
+  </button>
+  <div class="meta"><div class="tname" id="dockName">歌曲一（占位）</div><div class="tsub">背景音乐 · 点播放键开始</div></div>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <button id="dockNext" type="button" aria-label="下一首">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.2v13.6L15 12z"/><rect x="16.6" y="5" width="3.2" height="14" rx="1"/></svg>
+  </button>
+</div>
+<audio id="bgm" preload="metadata" playsinline></audio>
+
+<script>
+(function(){
+  /* 每次打开都回到真正的开头：关掉浏览器滚动恢复，避免重开时落在放大段中段、看不到开头字母 */
+  if('scrollRestoration' in history){ history.scrollRestoration='manual'; }
+  window.scrollTo(0,0);
+  window.addEventListener('load',function(){ if(!location.hash) window.scrollTo(0,0); });
+  var loader=document.getElementById('loader');
+
+  function release(el){ el.addEventListener('animationend',function(){ el.style.opacity='1'; el.style.animation='none'; }); }
+  var beanEl=document.getElementById('heroBean');
+  [beanEl].forEach(release);
+  document.querySelectorAll('.hero-name .lt,.hero-roles').forEach(release);
+
+  /* 开场点火：以前 CSS 动画在样式解析时就开播，页面还在加载或被宿主界面盖住时
+     2 秒就播完了，用户看到页面时只剩静止终帧；从后台缓存恢复打开时更不会重播。
+     现在统一由 playIntro 点火（body.play / body.go），且点火时机特意往后推：
+     等页面完整加载后再多留约 1.2 秒才开播——宿主界面打开页面时有个露面过程，
+     动画抢在那之前播就会被盖掉；推迟后整段入场都落在页面完全露出之后。
+     缓存恢复显示（pageshow persisted）时同样回滚状态、延迟一点完整重播一遍。
+     点火前先锁住滚动，粉幕等待期间幕后页面不会被带着乱滚。 */
+  document.body.style.overflow='hidden';
+  /* 开场播完不再自动切下一页：粉幕停住并亮出「上滑进入」提示，
+     等用户亲手滑动（手机上滑 / 桌面滚轮下滚 / 方向键）或点一下，才掀幕进首屏。
+     等待期间锁住页面滚动，幕后的页面不会被带着乱滚。 */
+  var introTimers=[];
+  var introReady=false, entered=false, heroLockT=null;
+  function playIntro(){
+    introTimers.forEach(clearTimeout); introTimers=[];
+    clearTimeout(heroLockT);
+    introReady=false; entered=false;
+    document.body.style.overflow='hidden';
+    loader.style.transition='none';
+    loader.classList.remove('done');
+    loader.classList.remove('ready');
+    document.body.classList.remove('go');
+    document.body.classList.remove('play');
+    document.querySelectorAll('#heroBean,.hero-name .lt,.hero-roles').forEach(function(el){ el.style.opacity=''; el.style.animation=''; });
+    void loader.offsetWidth; /* 强制重排：让动画从第一帧重新开始 */
+    loader.style.transition='';
+    document.body.classList.add('play');
+    introTimers.push(setTimeout(function(){ introReady=true; loader.classList.add('ready'); },2100));
+  }
+  function enterSite(){
+    if(!introReady||entered) return;
+    entered=true; introReady=false;
+    loader.classList.remove('ready');
+    loader.classList.add('done');
+    document.body.classList.add('go');
+    document.body.style.overflow='';
+    heroLockT=setTimeout(function(){
+      document.querySelectorAll('#heroBean,.hero-name .lt,.hero-roles').forEach(function(el){ el.style.opacity='1'; el.style.animation='none'; });
+    },1500);
+  }
+  var touchY=null;
+  window.addEventListener('touchstart',function(e){ touchY=e.touches[0].clientY; },{passive:true});
+  window.addEventListener('touchmove',function(e){
+    if(entered) return;
+    e.preventDefault();
+    if(introReady&&touchY!==null&&touchY-e.touches[0].clientY>36) enterSite();
+  },{passive:false});
+  window.addEventListener('wheel',function(e){
+    if(entered) return;
+    e.preventDefault();
+    if(introReady&&e.deltaY>2) enterSite();
+  },{passive:false});
+  window.addEventListener('keydown',function(e){
+    if(introReady&&(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '||e.key==='Enter')) enterSite();
+  });
+  loader.addEventListener('click',function(){ enterSite(); });
+  window.addEventListener('pageshow',function(e){ if(e.persisted){ window.scrollTo(0,0); setTimeout(playIntro,600); } });
+  /* 延迟点火：页面 load 完成后再等约 1.2 秒才播开场动画；
+     若个别资源迟迟加载不完，4 秒兜底点火，不能一直停在粉幕上 */
+  var introIgnited=false;
+  function igniteIntro(){
+    if(introIgnited) return;
+    introIgnited=true;
+    setTimeout(playIntro,1200);
+  }
+  if(document.readyState==='complete'){ igniteIntro(); }
+  else{ window.addEventListener('load',igniteIntro); }
+  setTimeout(igniteIntro,4000);
+
+  var pinwrap=document.getElementById('pinwrap'),
+      inner=document.getElementById('heroInner'),
+      fadeEls=[].slice.call(inner.querySelectorAll('.hero-name,.hero-roles,.hero-hint')),
+      veil=document.getElementById('veil'),
+      hint=document.querySelector('.hero-hint');
+  var mani=document.getElementById('mani'),
+      mrows=[].slice.call(mani.querySelectorAll('.mrow'));
+  var plx=[].slice.call(document.querySelectorAll('[data-plx]'));
+  var nav=document.getElementById('topnav'),
+      darks=[].slice.call(document.querySelectorAll('[data-dark]'));
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+  var ticking=false;
+  function tick(){
+    ticking=false;
+    var y=window.scrollY||0, vh=window.innerHeight;
+    /* hero zoom */
+    var pr=clamp(y/Math.max(1,(pinwrap.offsetHeight-vh)),0,1);
+    var sc=1+pr*2.6;
+    beanEl.style.transform='scale('+sc+') translateY('+(pr*-4)+'%)';
+    inner.style.transform='translateY('+(pr*-30)+'px)';
+    /* 字母前 30% 行程保持完全不透明，之后才缓缓淡出，不再一滑就没 */
+    var tf=clamp(1-Math.max(0,pr-.3)/.45,0,1);
+    fadeEls.forEach(function(el){ el.style.opacity=tf; });
+    veil.style.opacity=clamp((pr-.5)/.4,0,1);
+    if(hint) hint.style.color = pr>.5 ? '#FFF6E9' : '';
+    /* manifesto rows light up */
+    var mr=mani.getBoundingClientRect(),
+        mp=clamp((vh*.85-mr.top)/Math.max(1,mani.offsetHeight*.92),0,1);
+    mrows.forEach(function(r,i){
+      r.style.opacity=clamp((mp*(mrows.length+.4)-i)/.7,.16,1);
+    });
+    /* gentle parallax */
+    plx.forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.bottom<-80||r.top>vh+80) return;
+      var p=(r.top+r.height/2-vh/2)/vh;
+      el.style.translate='0 '+(p*parseFloat(el.dataset.plx))+'px';
+    });
+    /* nav theme */
+    var dark=false;
+    darks.forEach(function(s){ var r=s.getBoundingClientRect(); if(r.top<=34&&r.bottom>=34) dark=true; });
+    nav.classList.toggle('onlight',!dark);
+  }
+  window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(tick);} },{passive:true});
+  window.addEventListener('resize',tick);
+  tick();
+
+  /* reveals */
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+
+  /* copy buttons */
+  var toast=document.getElementById('toast'), toastT=null;
+  function copyText(t){
+    function done(){ toast.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){ toast.classList.remove('show'); },2400); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done).catch(function(){ fallback(); }); } else fallback();
+    function fallback(){ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); done(); }
+  }
+  document.querySelectorAll('.fbtn').forEach(function(b){ b.addEventListener('click',function(){ copyText(b.dataset.copy); }); });
+  var circ=document.getElementById('circBtn');
+  if(circ) circ.addEventListener('click',function(){ copyText('你好，我从你的网站过来，想跟你聊聊：'); });
+
+  /* 音乐坞：三首占位曲循环歌单；只在用户点播放后才加载并出声（iOS 不允许自动播放） */
+  var bgm=document.getElementById('bgm'),
+      dock=document.getElementById('dock'),
+      dockName=document.getElementById('dockName'),
+      dockPlay=document.getElementById('dockPlay'),
+      dockNext=document.getElementById('dockNext');
+  var tracks=[
+    {title:'歌曲一（占位）',src:'assets/music-1.mp3'},
+    {title:'歌曲二（占位）',src:'assets/music-2.mp3'},
+    {title:'歌曲三（占位）',src:'assets/music-3.mp3'}
+  ];
+  var ti=0, bgmStarted=false;
+  function setTrack(i,autoplay){
+    ti=(i+tracks.length)%tracks.length;
+    bgm.src=tracks[ti].src;
+    dockName.textContent=tracks[ti].title;
+    if(autoplay){ var p=bgm.play(); if(p&&p.catch) p.catch(function(){}); }
+  }
+  dockPlay.addEventListener('click',function(){
+    if(!bgmStarted){ bgmStarted=true; setTrack(0,false); }
+    if(bgm.paused){ var p=bgm.play(); if(p&&p.catch) p.catch(function(){}); }
+    else bgm.pause();
+  });
+  dockNext.addEventListener('click',function(){
+    var wasPlaying=!bgm.paused;
+    bgmStarted=true;
+    setTrack(ti+1,wasPlaying); /* 正在播就接着播下一首；暂停中切歌只换曲名、不出声 */
+  });
+  bgm.addEventListener('play',function(){ dock.classList.add('playing'); });
+  bgm.addEventListener('pause',function(){ dock.classList.remove('playing'); });
+  bgm.addEventListener('ended',function(){ setTrack(ti+1,true); });
+  dockName.textContent=tracks[0].title;
+})();
+</script>
+</body>
+</html>

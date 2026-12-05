@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>加我微信 · 你的名字</title>
+<meta name="description" content="你的名字——扫码加我微信">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background:#FFF6E9; color:#141414;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:32px 20px;
+  }
+  .brand { font-size:13px; letter-spacing:.35em; color:#141414; opacity:.55; margin-bottom:14px; }
+  h1 { font-size:26px; font-weight:800; margin-bottom:8px; }
+  .sub { font-size:14px; opacity:.65; margin-bottom:28px; }
+  .card {
+    background:#fff; border:2px solid #141414; border-radius:18px;
+    box-shadow:6px 6px 0 #FF90E8;
+    padding:22px; width:min(78vw,320px);
+  }
+  .card img { width:100%; height:auto; display:block; }
+  .tip { margin-top:24px; font-size:14px; opacity:.75; text-align:center; line-height:1.7; }
+  .wx { margin-top:10px; font-size:15px; }
+  .wx b { background:#FFDC58; padding:1px 8px; border-radius:6px; }
+  a.back { margin-top:30px; color:#141414; font-size:14px; text-decoration:none; border-bottom:2px solid #FF90E8; padding-bottom:2px; }
+  .fine { margin-top:38px; font-size:11.5px; opacity:.5; }
+</style>
+</head>
+<body>
+  <div class="brand">YOUR NAME · 个人工作室</div>
+  <h1>加我微信</h1>
+  <p class="sub">你的名字 · 一句话介绍（职业 / 身份）</p>
+  <div class="card"><img src="assets/placeholder-qr.svg" alt="你的微信二维码（占位图，换成你自己的二维码）"></div>
+  <p class="tip">长按图片识别二维码，或截图后在微信「扫一扫」里打开</p>
+  <p class="wx">微信号 <b>你的微信号</b></p>
+  <a class="back" href="index.html">← 回我的个人页</a>
+  <p class="fine">© 年份 你的名字</p>
+</body>
+</html>

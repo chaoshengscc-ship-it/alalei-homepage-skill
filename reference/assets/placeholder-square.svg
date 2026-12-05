@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="620" viewBox="0 0 620 620">
+<rect width="620" height="620" fill="#FFF6E9"/>
+<rect x="14" y="14" width="592" height="592" rx="18" fill="#DFF3EA" stroke="#7FD1B9" stroke-width="3" stroke-dasharray="10 8"/>
+<circle cx="310" cy="282" r="30" fill="#7FD1B9" opacity="0.55"/>
+<path d="M 264 348 Q 310 304 356 348" stroke="#7FD1B9" stroke-width="5" fill="none" stroke-linecap="round"/>
+<text x="310" y="388" font-family="sans-serif" font-size="21" font-weight="700" fill="#141414" text-anchor="middle">此处放你的图片</text>
+<text x="310" y="416" font-family="sans-serif" font-size="13" fill="#141414" opacity="0.6" text-anchor="middle">方形图片</text>
+</svg>
