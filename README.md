@@ -2,8 +2,11 @@
 
 给 AI 助手用的个人主页建站 Skill。把你的名字、职业、作品和联系方式交给 Agent，它按内置的设计系统和版式蓝图，为你新建一个单文件个人主页，再附一页二维码承接页。6 套配色可选，也能用你自己的品牌色。产出按你的内容从零生成，不是模板套壳；页面无外部依赖、离线可开，材料不齐先占位，之后随时改。
 
-![桌面版预览](reference/preview-desktop.png)
-![移动版预览](reference/preview-mobile.png)
+![原站实拍拼图 · 本 Skill 设计语言来源](reference/preview-wall.png)
+![原站实拍 · 本 Skill 设计语言来源（桌面版）](reference/preview-desktop.png)
+![原站实拍 · 本 Skill 设计语言来源（移动版）](reference/preview-mobile.png)
+
+> 上图均为原站实拍，本 Skill 的设计语言即来源于此。用它生成的页面会按你自己的内容新建——同设计语言，不同内容。
 
 ## 怎么装
 
