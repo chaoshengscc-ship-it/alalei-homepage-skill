@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>林川 · 独立开发者 — 个人主页</title>
+<meta name="description" content="林川，独立开发者。做了一款给摄影师批量修改图片文件名的小工具 RenameKit。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23EFF4F6'/%3E%3Ctext x='50' y='72' font-size='62' font-weight='900' text-anchor='middle' fill='%2314202B'%3E林%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ink:#14202B;--pink:#4D96FF;--yel:#FFD93D;--bone:#EFF4F6;--on-accent:#14202B;--on-highlight:#14202B}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:clip}
+body{background:var(--bone);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1120px;margin:0 auto;padding:0 6vw}
+.hero{position:relative;padding:9vh 0 8vh;background:
+  radial-gradient(560px 380px at 88% 8%,rgba(77,150,255,.28),transparent 70%),
+  radial-gradient(460px 340px at 4% 92%,rgba(255,217,61,.30),transparent 70%),var(--bone)}
+.eyebrow{font-size:12px;letter-spacing:.3em;font-weight:800;opacity:.7}
+h1{font-size:clamp(40px,7.2vw,84px);font-weight:900;line-height:1.12;margin:16px 0 18px;max-width:11em}
+h1 .hl{box-shadow:inset 0 -.34em 0 var(--yel)}
+.identity{font-size:16px;opacity:.85;margin-bottom:30px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.shot{border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:#fff;transform:rotate(1.2deg)}
+.shot img{display:block;width:100%;height:auto}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:14px 28px;border:2px solid var(--ink);border-radius:99px;font-weight:900;font-size:16px;color:var(--ink);text-decoration:none;background:#fff;box-shadow:4px 4px 0 var(--ink)}
+.btn.main{background:var(--pink);color:var(--on-accent)}
+.name-mark{font-size:clamp(88px,17vw,220px);font-weight:900;line-height:1;letter-spacing:.02em;color:transparent;-webkit-text-stroke:2px rgba(20,32,43,.16);margin-top:5vh;white-space:nowrap}
+section{padding:9vh 0}
+h2{font-size:clamp(30px,5vw,48px);font-weight:900;margin-bottom:26px}
+.rows{border-top:2px solid var(--ink)}
+.row{display:flex;gap:22px;padding:20px 4px;border-bottom:1.5px solid rgba(20,32,43,.25);align-items:baseline}
+.row b{font-size:20px;min-width:8.5em}
+.row span{opacity:.82;line-height:1.6}
+footer{background:var(--pink);color:var(--on-accent);padding:10vh 0 8vh}
+footer h2{font-size:clamp(40px,8vw,76px)}
+.copybtn{padding:14px 28px;border:2px solid var(--ink);border-radius:99px;background:var(--bone);color:var(--ink);font-weight:900;font-size:16px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;font-family:inherit}
+.fine{margin-top:34px;font-size:13px;opacity:.75}
+#toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);background:var(--ink);color:var(--bone);font-size:14px;font-weight:800;padding:11px 22px;border-radius:99px;opacity:0;visibility:hidden;transition:.3s;z-index:9}
+#toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(max-width:759px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .row{flex-direction:column;gap:6px}
+  .row b{min-width:0}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <div class="hero-grid">
+    <div>
+      <p class="eyebrow">独立开发者 · 工具作者</p>
+      <h1>照片改名这件小事，<span class="hl">不该花一下午。</span></h1>
+      <p class="identity">林川 · 给摄影师做小工具</p>
+      <div class="cta">
+        <a class="btn main" href="https://github.com/example/renamekit">查看项目</a>
+        <button class="btn copybtn" data-copy="linchuan@example.com" type="button">复制邮箱</button>
+      </div>
+    </div>
+    <figure class="shot"><img src="assets/product.svg" alt="RenameKit 批量改名助手界面截图（示例）"></figure>
+  </div>
+  <div class="name-mark" aria-hidden="true">林川 LINCHUAN</div>
+</div></header>
+
+<section><div class="in">
+  <h2>我做的工具</h2>
+  <div class="rows">
+    <div class="row"><b>RenameKit</b><span>给摄影师批量修改图片文件名：定好规则，248 张照片一次改完，改名前自动预览，可一键撤销。</span></div>
+    <div class="row"><b>为什么做它</b><span>朋友拍完一场婚礼，要花一下午手动改文件名。重复劳动，就该交给工具。</span></div>
+    <div class="row"><b>现在的状态</b><span>开源在 GitHub，欢迎试用和提建议。</span></div>
+  </div>
+</div></section>
+
+<footer><div class="in">
+  <h2>联系我</h2>
+  <button class="copybtn" data-copy="linchuan@example.com" type="button">复制邮箱 linchuan@example.com</button>
+  <p class="fine">© 2026 林川 · 示例站，人物与产品均为虚构</p>
+</div></footer>
+<div id="toast" role="status"></div>
+<script>
+var toast=document.getElementById('toast'),toastT=null;
+function showToast(m){toast.textContent=m;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toast.classList.remove('show')},2400)}
+function copyText(t){
+  function done(){showToast('联系方式已复制')}
+  function fail(){showToast('复制失败，请长按手动复制')}
+  function fallback(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){ok=false}document.body.removeChild(ta);if(ok)done();else fail()}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(fallback)}else fallback();
+}
+document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){copyText(b.dataset.copy)})});
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@
 <link rel="preload" as="image" href="assets/placeholder-hero.svg">
 <title>你的名字 · Your Name — 个人主页模板（手机版）</title>
 <style>
-:root{--ink:#141414;--pink:#FF90E8;--yel:#FFDC58;--bone:#FFF6E9;--vh:1vh}
+:root{--ink:#141414;--pink:#FF90E8;--yel:#FFDC58;--bone:#FFF6E9;--on-accent:#141414;--on-highlight:#141414;--vh:1vh}
 @supports(height:100svh){:root{--vh:0.99svh}}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
@@ -32,10 +32,10 @@ h2{font-size:clamp(30px,7vw,54px);font-weight:900;line-height:1.16;margin-top:12
 
 /* loader */
 #loader{position:fixed;inset:0;background:var(--pink);z-index:60;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform .8s cubic-bezier(.76,0,.24,1)}
-#loader.done{transform:translateY(-101%)}
-.ld-top{position:absolute;top:9vh;left:0;right:0;text-align:center;font-size:13px;font-weight:900;letter-spacing:.34em;color:var(--ink);opacity:0}
+#loader.done{transform:translateY(-101%);pointer-events:none}
+.ld-top{position:absolute;top:9vh;left:0;right:0;text-align:center;font-size:13px;font-weight:900;letter-spacing:.34em;color:var(--on-accent);opacity:0}
 .ld-stack{display:flex;flex-direction:column;align-items:center;padding:0 3vw}
-.ld-word{display:flex;font-size:26.5vw;line-height:1;font-weight:900;color:var(--ink);overflow:hidden;white-space:nowrap}
+.ld-word{display:flex;font-size:26.5vw;line-height:1;font-weight:900;color:var(--on-accent);overflow:hidden;white-space:nowrap}
 .ld-word span{display:inline-block;transform:translateY(112%)}
 .ld-word span:nth-child(4){color:var(--bone);-webkit-text-stroke:2.5px var(--ink)}
 @keyframes ldrise{to{transform:translateY(0)}}
@@ -235,6 +235,7 @@ footer .fine{margin-top:6vh;padding-top:3vh;border-top:1px solid rgba(20,20,20,.
 }
 
 </style>
+<noscript><style>#loader{display:none}.rv{opacity:1;transform:none}</style></noscript>
 <style>/* —— 手机版微调 —— */
 nav .lk{gap:13px;font-size:12.5px}
 .hero-name{font-size:clamp(52px,19vw,96px)}
@@ -345,9 +346,9 @@ footer .qrbox{margin-left:0}
   <div class="bigrow"><div class="big">联<img class="bean" src="assets/placeholder-square.svg" alt="此处放你的形象图">系我<span style="color:#fff">.</span></div></div>
   <div class="rule"><button class="circ" id="circBtn"><small>点我复制</small>联系我</button></div>
   <div class="fbtns">
-    <button class="fbtn" data-copy="你好，我从你的网站过来，想咨询一下："><span>业务咨询<small>复制开场白 · 去联系我</small></span><span class="arr2">↗</span></button>
-    <button class="fbtn" data-copy="你好，我从你的网站过来，想聊聊合作："><span>项目合作<small>复制开场白 · 去联系我</small></span><span class="arr2">↗</span></button>
-    <button class="fbtn" data-copy="你好，我从你的网站过来，也是同行，交个朋友："><span>同行交朋友<small>复制开场白 · 去联系我</small></span><span class="arr2">↗</span></button>
+    <button class="fbtn" data-copy="your-contact-id"><span>业务咨询<small>点按复制联系方式</small></span><span class="arr2">↗</span></button>
+    <button class="fbtn" data-copy="your-contact-id"><span>项目合作<small>点按复制联系方式</small></span><span class="arr2">↗</span></button>
+    <button class="fbtn" data-copy="your-contact-id"><span>同行交朋友<small>点按复制联系方式</small></span><span class="arr2">↗</span></button>
   </div>
   <div class="cols">
     <div><b>你可以在这里找到我</b>平台一 · 你的昵称<br>平台二 · 你的昵称<br>商务合作 · 请先私信说明来意</div>
@@ -356,7 +357,7 @@ footer .qrbox{margin-left:0}
   </div>
   <p class="fine">© 20XX 你的名字 · 这里写你的版权与说明文字。<br>背景音乐：把你自己的音乐文件放进 assets/ 并在脚本歌单里改文件名（占位曲名见下方歌单）。如需填写备案号，在此行补充。</p>
 </div></footer>
-<div id="toast">开场白已复制，去粘贴发送给我就行</div>
+<div id="toast">联系方式已复制</div>
 
 <!-- 音乐坞：底部常驻，点播放才出声，歌单循环 -->
 <div id="dock" role="group" aria-label="背景音乐播放器">
@@ -391,19 +392,17 @@ footer .qrbox{margin-left:0}
      等页面完整加载后再多留约 1.2 秒才开播——宿主界面打开页面时有个露面过程，
      动画抢在那之前播就会被盖掉；推迟后整段入场都落在页面完全露出之后。
      缓存恢复显示（pageshow persisted）时同样回滚状态、延迟一点完整重播一遍。
-     点火前先锁住滚动，粉幕等待期间幕后页面不会被带着乱滚。 */
-  document.body.style.overflow='hidden';
+     开场不锁滚动：用户任何时候上滑/滚轮/点击都能立即掀幕跳过。 */
   /* 开场播完不再自动切下一页：粉幕停住并亮出「上滑进入」提示，
      等用户亲手滑动（手机上滑 / 桌面滚轮下滚 / 方向键）或点一下，才掀幕进首屏。
-     等待期间锁住页面滚动，幕后的页面不会被带着乱滚。 */
+     等待期间不锁滚动，滑动或点击立即进入。 */
   var introTimers=[];
   var introReady=false, entered=false, heroLockT=null;
   function playIntro(){
     introTimers.forEach(clearTimeout); introTimers=[];
     clearTimeout(heroLockT);
     introReady=false; entered=false;
-    document.body.style.overflow='hidden';
-    loader.style.transition='none';
+      loader.style.transition='none';
     loader.classList.remove('done');
     loader.classList.remove('ready');
     document.body.classList.remove('go');
@@ -415,12 +414,11 @@ footer .qrbox{margin-left:0}
     introTimers.push(setTimeout(function(){ introReady=true; loader.classList.add('ready'); },2100));
   }
   function enterSite(){
-    if(!introReady||entered) return;
+    if(entered) return;
     entered=true; introReady=false;
     loader.classList.remove('ready');
     loader.classList.add('done');
     document.body.classList.add('go');
-    document.body.style.overflow='';
     heroLockT=setTimeout(function(){
       document.querySelectorAll('#heroBean,.hero-name .lt,.hero-roles').forEach(function(el){ el.style.opacity='1'; el.style.animation='none'; });
     },1500);
@@ -429,16 +427,14 @@ footer .qrbox{margin-left:0}
   window.addEventListener('touchstart',function(e){ touchY=e.touches[0].clientY; },{passive:true});
   window.addEventListener('touchmove',function(e){
     if(entered) return;
-    e.preventDefault();
-    if(introReady&&touchY!==null&&touchY-e.touches[0].clientY>36) enterSite();
-  },{passive:false});
+    if(touchY!==null&&touchY-e.touches[0].clientY>36) enterSite();
+  },{passive:true});
   window.addEventListener('wheel',function(e){
     if(entered) return;
-    e.preventDefault();
-    if(introReady&&e.deltaY>2) enterSite();
-  },{passive:false});
+    if(e.deltaY>2) enterSite();
+  },{passive:true});
   window.addEventListener('keydown',function(e){
-    if(introReady&&(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '||e.key==='Enter')) enterSite();
+    if((e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '||e.key==='Enter')) enterSite();
   });
   loader.addEventListener('click',function(){ enterSite(); });
   window.addEventListener('pageshow',function(e){ if(e.persisted){ window.scrollTo(0,0); setTimeout(playIntro,600); } });
@@ -508,13 +504,15 @@ footer .qrbox{margin-left:0}
   /* copy buttons */
   var toast=document.getElementById('toast'), toastT=null;
   function copyText(t){
-    function done(){ toast.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){ toast.classList.remove('show'); },2400); }
+    function showToast(msg){ toast.textContent=msg; toast.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){ toast.classList.remove('show'); },2400); }
+    function done(){ showToast('联系方式已复制'); }
+    function fail(){ showToast('复制失败，请长按手动复制'); }
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done).catch(function(){ fallback(); }); } else fallback();
-    function fallback(){ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); done(); }
+    function fallback(){ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){ ok=false; } document.body.removeChild(ta); if(ok) done(); else fail(); }
   }
   document.querySelectorAll('.fbtn').forEach(function(b){ b.addEventListener('click',function(){ copyText(b.dataset.copy); }); });
   var circ=document.getElementById('circBtn');
-  if(circ) circ.addEventListener('click',function(){ copyText('你好，我从你的网站过来，想跟你聊聊：'); });
+  if(circ) circ.addEventListener('click',function(){ copyText('your-contact-id'); });
 
   /* 音乐坞：三首占位曲循环歌单；只在用户点播放后才加载并出声（iOS 不允许自动播放） */
   var bgm=document.getElementById('bgm'),
